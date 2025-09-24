@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Binary to Decimal Converter</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Simple transition for a smoother feel */
+        .bit-card {
+            transition: all 0.2s ease-in-out;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-4xl mx-auto text-center">
+        <!-- Header -->
+        <header class="mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold text-cyan-400">Binary to Decimal Converter</h1>
+            <p class="text-lg text-gray-400 mt-2">Click on the cards below to flip the bits from 0 to 1.</p>
+        </header>
+
+        <!-- Main Converter -->
+        <main class="bg-gray-800 rounded-2xl shadow-2xl p-6 md:p-8">
+            <!-- Binary Bits Display -->
+            <div id="bits-container" class="grid grid-cols-4 md:grid-cols-8 gap-3 md:gap-4 mb-8">
+                <!-- Bits will be dynamically generated here -->
+            </div>
+
+            <!-- Decimal Result Display -->
+            <div class="bg-gray-900 rounded-xl p-6">
+                <h2 class="text-xl font-medium text-gray-400 mb-2">Decimal Value</h2>
+                <div id="decimal-output" class="text-6xl md:text-7xl font-bold text-white tracking-wider">0</div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="mt-8 text-gray-500">
+            <p>Each card represents a bit, with its place value shown at the top.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // --- STATE ---
+            // An array to hold the state of our 8 bits, initialized to 0.
+            let bits = [0, 0, 0, 0, 0, 0, 0, 0];
+
+            // --- DOM ELEMENTS ---
+            const bitsContainer = document.getElementById('bits-container');
+            const decimalOutput = document.getElementById('decimal-output');
+
+            // --- FUNCTIONS ---
+
+            /**
+             * Calculates the decimal value from the binary array and updates the display.
+             */
+            function calculateDecimal() {
+                // Join the array into a string (e.g., [1,0,1] -> "101")
+                const binaryString = bits.join('');
+                // Convert the binary string to a base-10 integer.
+                const decimalValue = parseInt(binaryString, 2);
+                // Update the text content of the output element.
+                decimalOutput.textContent = decimalValue;
+            }
+
+            /**
+             * Renders the bit cards based on the current state in the `bits` array.
+             * This function is the heart of the UI, redrawing the bits whenever they change.
+             */
+            function renderBits() {
+                // Clear the container before re-rendering to avoid duplicates.
+                bitsContainer.innerHTML = '';
+
+                // Loop through each bit in our state array.
+                bits.forEach((bit, index) => {
+                    // Calculate the place value for this bit (128, 64, 32, ..., 1)
+                    const placeValue = Math.pow(2, 7 - index);
+
+                    // Create the main card element for the bit.
+                    const bitCard = document.createElement('div');
+                    bitCard.className = 'bit-card cursor-pointer rounded-lg p-4 flex flex-col items-center justify-between aspect-[3/4]';
+                    
+                    // Style the card differently based on whether the bit is 0 or 1.
+                    if (bit === 1) {
+                        bitCard.classList.add('bg-cyan-500', 'shadow-lg', 'shadow-cyan-500/30', 'transform', 'scale-105');
+                    } else {
+                        bitCard.classList.add('bg-gray-700');
+                    }
+
+                    // Create the element for the place value (e.g., "128").
+                    const placeValueEl = document.createElement('div');
+                    placeValueEl.className = 'text-sm font-medium text-gray-300';
+                    placeValueEl.textContent = placeValue;
+
+                    // Create the element for the bit value itself (e.g., "0" or "1").
+                    const bitValueEl = document.createElement('div');
+                    bitValueEl.className = 'text-4xl font-bold';
+                    bitValueEl.textContent = bit;
+
+                    // Add the place value and bit value to the card.
+                    bitCard.appendChild(placeValueEl);
+                    bitCard.appendChild(bitValueEl);
+
+                    // --- EVENT LISTENER ---
+                    // Add a click event listener to this specific card.
+                    bitCard.addEventListener('click', () => {
+                        // When clicked, flip the bit's value in the state array.
+                        // If it's 1, make it 0. If it's 0, make it 1.
+                        bits[index] = bits[index] === 0 ? 1 : 0;
+                        
+                        // After changing the state, re-render the UI and update the calculation.
+                        renderBits();
+                        calculateDecimal();
+                    });
+
+                    // Add the fully constructed card to the container.
+                    bitsContainer.appendChild(bitCard);
+                });
+            }
+
+            // --- INITIALIZATION ---
+            // Call the render function once on page load to set up the initial view.
+            renderBits();
+        });
+    </script>
+
+</body>
+</html>
